@@ -26,7 +26,7 @@ class RestaurantCategoryController extends Controller
 
         Category::create([
             'name' => $request->name,
-            'slug' => Str::slug($request->name),
+            'slug' => $this->uniqueSlug($request->name, $hotelId),
             'hotel_id' => $hotelId,
         ]);
 
@@ -44,7 +44,7 @@ class RestaurantCategoryController extends Controller
 
         $category->update([
             'name' => $request->name,
-            'slug' => Str::slug($request->name),
+            'slug' => $this->uniqueSlug($request->name, $hotelId, $category->id),
         ]);
 
         return redirect()->back()->with('success', 'Catégorie mise à jour avec succès.');
@@ -56,5 +56,31 @@ class RestaurantCategoryController extends Controller
         $category->delete();
 
         return redirect()->back()->with('success', 'Catégorie supprimée avec succès.');
+    }
+
+    /**
+     * Génère un slug unique pour l'hôtel donné.
+     *
+     * L'unicité du slug est désormais scopée par hôtel (hotel_id, slug).
+     * Deux noms distincts peuvent produire le même slug selon la collation
+     * de la base ; on ajoute donc un suffixe numérique si nécessaire pour
+     * éviter toute violation de contrainte.
+     */
+    private function uniqueSlug(string $name, int $hotelId, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($name) ?: 'categorie';
+        $slug = $base;
+        $suffix = 2;
+
+        while (
+            Category::where('hotel_id', $hotelId)
+                ->where('slug', $slug)
+                ->when($ignoreId, fn ($query) => $query->where('id', '!=', $ignoreId))
+                ->exists()
+        ) {
+            $slug = $base.'-'.$suffix++;
+        }
+
+        return $slug;
     }
 }
