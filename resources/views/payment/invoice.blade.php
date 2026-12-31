@@ -19,11 +19,11 @@
             background: var(--white, #fff);
             border-radius: 10px;
             box-shadow: 0 0 20px rgba(0,0,0,0.1);
-            border: 2px solid #28a745;
+            border: 2px solid var(--inv-primary, #28a745);
         }
 
         .invoice-header {
-            background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+            background: linear-gradient(135deg, var(--inv-primary, #28a745) 0%, var(--inv-primary-dark, #1e7e34) 100%);
             color: white;
             padding: 30px;
             border-radius: 10px 10px 0 0;
@@ -32,8 +32,8 @@
         .section-title {
             font-size: 16px;
             font-weight: bold;
-            color: #28a745;
-            border-bottom: 2px solid #28a745;
+            color: var(--inv-primary, #28a745);
+            border-bottom: 2px solid var(--inv-primary, #28a745);
             padding-bottom: 8px;
             margin-bottom: 20px;
             display: flex;
@@ -46,11 +46,11 @@
             border-radius: 8px;
             padding: 15px;
             margin-bottom: 20px;
-            border-left: 4px solid #28a745;
+            border-left: 4px solid var(--inv-primary, #28a745);
         }
 
         .total-box {
-            background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+            background: linear-gradient(135deg, var(--inv-primary, #28a745) 0%, var(--inv-primary-dark, #1e7e34) 100%);
             color: white;
             border-radius: 8px;
             padding: 20px;
@@ -84,7 +84,7 @@
         }
 
         .status-paid {
-            background: #28a745;
+            background: var(--inv-primary, #28a745);
             color: white;
         }
 
@@ -119,22 +119,22 @@
         }
 
         .btn-print {
-            background: #28a745;
+            background: var(--inv-primary, #28a745);
             color: white;
         }
 
         .btn-print:hover {
-            background: #1e7e34;
+            background: var(--inv-primary-dark, #1e7e34);
             transform: translateY(-2px);
         }
 
         .btn-pdf {
-            background: #28a745;
+            background: var(--inv-primary, #28a745);
             color: white;
         }
 
         .btn-pdf:hover {
-            background: #1e7e34;
+            background: var(--inv-primary-dark, #1e7e34);
             transform: translateY(-2px);
         }
 
@@ -145,15 +145,15 @@
         }
 
         .table thead th {
-            background-color: #28a745 !important;
+            background-color: var(--inv-primary, #28a745) !important;
             color: white !important;
-            border-color: #28a745 !important;
+            border-color: var(--inv-primary, #28a745) !important;
             padding: 10px;
             font-size: 13px;
         }
 
         .table-bordered {
-            border: 1px solid #28a745 !important;
+            border: 1px solid var(--inv-primary, #28a745) !important;
         }
 
         .table-bordered th,
@@ -177,7 +177,7 @@
         }
 
         .method-cash {
-            background: #28a745;
+            background: var(--inv-primary, #28a745);
             color: white;
         }
 
@@ -202,7 +202,7 @@
         }
 
         .text-success {
-            color: #28a745 !important;
+            color: var(--inv-primary, #28a745) !important;
         }
 
         .text-danger {
@@ -214,7 +214,7 @@
         }
 
         .border-top {
-            border-top: 2px solid #28a745 !important;
+            border-top: 2px solid var(--inv-primary, #28a745) !important;
         }
 
         .font-weight-bold {
@@ -269,7 +269,7 @@
                 width: 100%;
                 box-shadow: none;
                 border-radius: 0;
-                border: 1px solid #28a745;
+                border: 1px solid var(--inv-primary, #28a745);
             }
             
             .action-buttons, .btn-print, .btn-pdf {
@@ -279,13 +279,13 @@
             .invoice-header {
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
-                background: #28a745 !important;
+                background: var(--inv-primary, #28a745) !important;
             }
             
             .total-box {
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
-                background: #28a745 !important;
+                background: var(--inv-primary, #28a745) !important;
             }
             
             .late-checkout-box {
@@ -297,7 +297,7 @@
             .table thead th {
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
-                background-color: #28a745 !important;
+                background-color: var(--inv-primary, #28a745) !important;
             }
             
             .payment-method-badge {
@@ -341,7 +341,28 @@
     @php
         // Récupérer la transaction
         $transaction = $payment->transaction;
-        
+
+        // ✅ Hôtel de la transaction (white-label) : nom, logo, contact et couleurs.
+        //    On ne se base PAS sur l'hôtel connecté mais bien sur celui de la
+        //    transaction, pour éviter toute fuite de marque entre établissements.
+        $invHotel = $transaction->hotel;
+        $invPrimary = $invHotel?->primaryColor() ?: '#4f46e5';
+        $invDarken = function (string $hex, float $factor = 0.72): string {
+            $hex = ltrim($hex, '#');
+            if (strlen($hex) === 3) {
+                $hex = $hex[0].$hex[0].$hex[1].$hex[1].$hex[2].$hex[2];
+            }
+            if (strlen($hex) !== 6 || ! ctype_xdigit($hex)) {
+                return '#4f46e5';
+            }
+            $r = (int) round(hexdec(substr($hex, 0, 2)) * $factor);
+            $g = (int) round(hexdec(substr($hex, 2, 2)) * $factor);
+            $b = (int) round(hexdec(substr($hex, 4, 2)) * $factor);
+
+            return sprintf('#%02x%02x%02x', $r, $g, $b);
+        };
+        $invPrimaryDark = $invDarken($invPrimary);
+
         // ✅ Récupérer TOUS les paiements complétés de la transaction
         $allPayments = $transaction->payments()
             ->where('status', 'completed')
@@ -399,13 +420,23 @@
         $isFullyPaid = $remaining <= 0;
     @endphp
 
+    {{-- Couleurs de marque de l'hôtel (valeurs concrètes : OK impression + PDF html2canvas) --}}
+    <style>
+        :root {
+            --inv-primary: {{ $invPrimary }};
+            --inv-primary-dark: {{ $invPrimaryDark }};
+        }
+    </style>
+
     <div class="invoice-container" id="invoice-content">
         <!-- En-tête de la facture -->
         <div class="invoice-header">
             <div class="row" style="display: flex; align-items: center;">
                 <div style="flex: 1;">
                     <div style="display: flex; align-items: center;">
-                        <img src="{{ asset('img/logo/sip.png') }}" width="60" style="margin-right: 15px;">
+                        @if($invHotel?->logoUrl())
+                            <img src="{{ $invHotel->logoUrl() }}" width="60" style="margin-right: 15px; background:#fff; border-radius:6px; padding:3px; object-fit:contain;">
+                        @endif
                         <div>
                             <h1 style="font-size: 28px; font-weight: bold; margin: 0;">FACTURE</h1>
                             <p style="font-size: 14px; opacity: 0.9; margin: 5px 0 0;">{{ __('payment.invoice_number', ['id' => $transaction->id]) }}</p>
@@ -433,21 +464,23 @@
         <div class="p-3" style="border-bottom: 1px solid #dee2e6;">
             <div style="display: flex; justify-content: space-between;">
                 <div>
-                    <h6 style="font-weight: bold; color: #28a745; margin: 0 0 10px;">CACTUS HOTEL</h6>
-                    <p style="margin: 3px 0; font-size: 14px;">Haie Vive, Cotonou</p>
-                    <p style="margin: 3px 0; font-size: 14px;">Bénin</p>
-                    <p style="margin: 3px 0; font-size: 14px;">Tél : +229 XX XX XX XX</p>
+                    <h6 style="font-weight: bold; color: var(--inv-primary, #28a745); margin: 0 0 10px;">{{ strtoupper($invHotel?->name ?? config('app.name')) }}</h6>
+                    @if($invHotel?->address)
+                        <p style="margin: 3px 0; font-size: 14px;">{{ $invHotel->address }}</p>
+                    @endif
+                    @if($invHotel?->countryName())
+                        <p style="margin: 3px 0; font-size: 14px;">{{ $invHotel->countryName() }}</p>
+                    @endif
+                    @if($invHotel?->contact_phone)
+                        <p style="margin: 3px 0; font-size: 14px;">Tél : {{ $invHotel->contact_phone }}</p>
+                    @endif
                 </div>
                 <div style="text-align: right;">
-                    <p style="margin: 3px 0; font-size: 14px; color: #28a745;">
-                        <strong>RCCM :</strong> BJ-COT-XXXX-XXXXX
-                    </p>
-                    <p style="margin: 3px 0; font-size: 14px; color: #28a745;">
-                        <strong>NIF :</strong> XXXXXXXXX
-                    </p>
-                    <p style="margin: 3px 0; font-size: 14px; color: #28a745;">
-                        <strong>Email :</strong> contact@lecactushotel.bj
-                    </p>
+                    @if($invHotel?->contact_email)
+                        <p style="margin: 3px 0; font-size: 14px; color: var(--inv-primary, #28a745);">
+                            <strong>Email :</strong> {{ $invHotel->contact_email }}
+                        </p>
+                    @endif
                 </div>
             </div>
         </div>
@@ -464,19 +497,19 @@
                     </h6>
                     <div class="info-box">
                         <p class="mb-2">
-                            <strong style="color: #28a745;">{{ __('payment.invoice_client_id') }}</strong> 
+                            <strong style="color: var(--inv-primary, #28a745);">{{ __('payment.invoice_client_id') }}</strong> 
                             {{ $transaction->customer->id }}
                         </p>
                         <p class="mb-2">
-                            <strong style="color: #28a745;">{{ __('payment.invoice_name') }}</strong> 
+                            <strong style="color: var(--inv-primary, #28a745);">{{ __('payment.invoice_name') }}</strong> 
                             {{ $transaction->customer->name }}
                         </p>
                         <p class="mb-2">
-                            <strong style="color: #28a745;">{{ __('payment.invoice_profession') }}</strong> 
+                            <strong style="color: var(--inv-primary, #28a745);">{{ __('payment.invoice_profession') }}</strong> 
                             {{ $transaction->customer->job ?? __('payment.invoice_not_specified') }}
                         </p>
                         <p class="mb-0">
-                            <strong style="color: #28a745;">{{ __('payment.invoice_address') }}</strong> 
+                            <strong style="color: var(--inv-primary, #28a745);">{{ __('payment.invoice_address') }}</strong> 
                             {{ $transaction->customer->address ?? __('payment.invoice_not_specified') }}
                         </p>
                     </div>
@@ -488,11 +521,11 @@
                     </h6>
                     <div class="info-box">
                         <p class="mb-2">
-                            <strong style="color: #28a745;">{{ __('payment.invoice_arrival') }}</strong> 
+                            <strong style="color: var(--inv-primary, #28a745);">{{ __('payment.invoice_arrival') }}</strong> 
                             {{ $transaction->check_in->format('d/m/Y H:i') }}
                         </p>
                         <p class="mb-2">
-                            <strong style="color: #28a745;">{{ __('payment.invoice_checkout_planned') }}</strong> 
+                            <strong style="color: var(--inv-primary, #28a745);">{{ __('payment.invoice_checkout_planned') }}</strong> 
                             {{ $transaction->check_out->format('d/m/Y H:i') }}
                         </p>
                         
@@ -511,7 +544,7 @@
                             </p>
                         @else
                             <p class="mb-0">
-                                <strong style="color: #28a745;">{{ __('payment.invoice_duration') }}</strong> 
+                                <strong style="color: var(--inv-primary, #28a745);">{{ __('payment.invoice_duration') }}</strong> 
                                 {{ $transaction->getDateDifferenceWithPlural() }}
                             </p>
                         @endif
@@ -545,7 +578,7 @@
                                     {{ number_format($transaction->room->price, 0, ',', ' ') }} FCFA
                                 </td>
                                 <td class="text-center">{{ $transaction->getDateDifferenceWithPlural() }}</td>
-                                <td class="text-right font-weight-bold" style="color: #28a745;">
+                                <td class="text-right font-weight-bold" style="color: var(--inv-primary, #28a745);">
                                     {{ number_format($transaction->room->price * $transaction->nights, 0, ',', ' ') }} FCFA
                                 </td>
                             </tr>
@@ -660,7 +693,7 @@
                                 <td>{{ $extra->description }}</td>
                                 <td class="text-center">{{ number_format($extra->amount, 0, ',', ' ') }} FCFA</td>
                                 <td class="text-center">{{ $extra->quantity }}</td>
-                                <td class="text-right font-weight-bold" style="color: #28a745;">
+                                <td class="text-right font-weight-bold" style="color: var(--inv-primary, #28a745);">
                                     {{ number_format($extra->subtotal, 0, ',', ' ') }} FCFA
                                 </td>
                             </tr>
@@ -736,7 +769,7 @@
                                         {{ $paymentItem->payment_method_label ?? $paymentItem->payment_method }}
                                     </span>
                                 </td>
-                                <td class="text-right font-weight-bold" style="color: #28a745;">
+                                <td class="text-right font-weight-bold" style="color: var(--inv-primary, #28a745);">
                                     {{ number_format($paymentItem->amount, 0, ',', ' ') }} FCFA
                                 </td>
                                 <td>
@@ -748,7 +781,7 @@
                             <!-- Ligne de total des paiements -->
                             <tr style="background-color: #e8f5e9; font-weight: bold;">
                                 <td colspan="3" class="text-right">{{ __('payment.invoice_pay_total') }}</td>
-                                <td class="text-right" style="color: #28a745; font-size: 16px;">
+                                <td class="text-right" style="color: var(--inv-primary, #28a745); font-size: 16px;">
                                     {{ number_format($totalPayments, 0, ',', ' ') }} FCFA
                                 </td>
                                 <td></td>
@@ -771,7 +804,7 @@
                 <div style="flex: 1; min-width: 140px; text-align: center;">
                     <div class="info-box">
                         <p class="mb-1 text-muted">{{ __('payment.invoice_summary_room') }}</p>
-                        <p class="mb-0 amount" style="color: #28a745;">
+                        <p class="mb-0 amount" style="color: var(--inv-primary, #28a745);">
                             {{ number_format($roomSubtotal, 0, ',', ' ') }} FCFA
                         </p>
                     </div>
@@ -779,7 +812,7 @@
                 <div style="flex: 1; min-width: 140px; text-align: center;">
                     <div class="info-box">
                         <p class="mb-1 text-muted">{{ __('payment.invoice_summary_restaurant') }}</p>
-                        <p class="mb-0 amount" style="color: #28a745;">
+                        <p class="mb-0 amount" style="color: var(--inv-primary, #28a745);">
                             {{ number_format($restaurantTotal, 0, ',', ' ') }} FCFA
                         </p>
                     </div>
@@ -788,7 +821,7 @@
                 <div style="flex: 1; min-width: 140px; text-align: center;">
                     <div class="info-box">
                         <p class="mb-1 text-muted">{{ __('payment.invoice_summary_extras') }}</p>
-                        <p class="mb-0 amount" style="color: #28a745;">
+                        <p class="mb-0 amount" style="color: var(--inv-primary, #28a745);">
                             {{ number_format($extrasTotal, 0, ',', ' ') }} FCFA
                         </p>
                     </div>
@@ -797,7 +830,7 @@
                 <div style="flex: 1; min-width: 140px; text-align: center;">
                     <div class="info-box">
                         <p class="mb-1 text-muted">{{ __('payment.invoice_summary_total') }}</p>
-                        <p class="mb-0 amount" style="color: #28a745;">
+                        <p class="mb-0 amount" style="color: var(--inv-primary, #28a745);">
                             {{ number_format($grandTotal, 0, ',', ' ') }} FCFA
                         </p>
                         @if($hasLateCheckout && $extraCharge > 0)
@@ -840,11 +873,11 @@
             </div>
 
             <!-- Notes et informations importantes -->
-            <div class="mt-4 p-3" style="border: 1px solid #28a745; border-radius: 8px;">
+            <div class="mt-4 p-3" style="border: 1px solid var(--inv-primary, #28a745); border-radius: 8px;">
                 <h6 class="section-title mb-3">{{ __('payment.invoice_info_title') }}</h6>
                 <div style="display: flex; gap: 20px;">
                     <div style="flex: 1;">
-                        <p class="small mb-2"><strong style="color: #28a745;">{{ __('payment.invoice_info_payment_conditions') }}</strong></p>
+                        <p class="small mb-2"><strong style="color: var(--inv-primary, #28a745);">{{ __('payment.invoice_info_payment_conditions') }}</strong></p>
                         <ul class="small" style="padding-left: 20px; margin-bottom: 0;">
                             <li>{{ __('payment.invoice_info_deposit') }}</li>
                             <li>{{ __('payment.invoice_info_balance') }}</li>
@@ -852,7 +885,7 @@
                         </ul>
                     </div>
                     <div style="flex: 1;">
-                        <p class="small mb-2"><strong style="color: #28a745;">{{ __('payment.invoice_info_payment_methods') }}</strong></p>
+                        <p class="small mb-2"><strong style="color: var(--inv-primary, #28a745);">{{ __('payment.invoice_info_payment_methods') }}</strong></p>
                         <div style="display: flex; flex-wrap: wrap; gap: 5px;">
                             <span class="payment-method-badge method-cash">{{ __('payment.invoice_info_cash') }}</span>
                             <span class="payment-method-badge method-card">{{ __('payment.invoice_info_card') }}</span>
@@ -864,7 +897,7 @@
                 
                 <!-- Politique de late checkout -->
                 <div class="mt-3">
-                    <p class="small mb-2"><strong style="color: #28a745;">{{ __('payment.invoice_late_policy') }}</strong></p>
+                    <p class="small mb-2"><strong style="color: var(--inv-primary, #28a745);">{{ __('payment.invoice_late_policy') }}</strong></p>
                     <ul class="small" style="padding-left: 20px; margin-bottom: 0;">
                         <li>{{ __('payment.invoice_late_policy_free') }}</li>
                         <li>{{ __('payment.invoice_late_policy_50') }}</li>
@@ -875,26 +908,26 @@
         </div>
 
         <!-- Pied de page -->
-        <div class="p-3" style="border-top: 2px solid #28a745;">
+        <div class="p-3" style="border-top: 2px solid var(--inv-primary, #28a745);">
             <div style="display: flex; justify-content: space-between;">
                 <div>
                     <p class="small text-muted mb-0">
-                        <strong style="color: #28a745;">{{ __('payment.invoice_footer_signature') }}</strong><br>
-                        <span style="margin-top: 30px; display: inline-block; border-top: 1px solid #28a745; padding-top: 8px; width: 150px;">
+                        <strong style="color: var(--inv-primary, #28a745);">{{ __('payment.invoice_footer_signature') }}</strong><br>
+                        <span style="margin-top: 30px; display: inline-block; border-top: 1px solid var(--inv-primary, #28a745); padding-top: 8px; width: 150px;">
                             {{ $transaction->user->name ?? '____________________' }}
                         </span>
                     </p>
                 </div>
                 <div style="text-align: right;">
-                    <p class="small mb-0" style="color: #28a745;">
+                    <p class="small mb-0" style="color: var(--inv-primary, #28a745);">
                         {{ __('payment.invoice_footer_thanks') }}<br>
                         {{ __('payment.invoice_footer_wish') }}
                     </p>
                 </div>
             </div>
             <div class="mt-3 text-center">
-                <p class="small mb-0" style="color: #28a745;">
-                    CACTUS HOTEL • Haie Vive • Cotonou, Bénin • Tél : +229 XX XX XX XX
+                <p class="small mb-0" style="color: var(--inv-primary, #28a745);">
+                    {{ strtoupper($invHotel?->name ?? config('app.name')) }}@if($invHotel?->address) • {{ $invHotel->address }}@endif@if($invHotel?->countryName()) • {{ $invHotel->countryName() }}@endif@if($invHotel?->contact_phone) • Tél : {{ $invHotel->contact_phone }}@endif
                 </p>
             </div>
         </div>
@@ -957,7 +990,7 @@ function downloadPDF() {
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            background: #28a745;
+            background: var(--inv-primary, #28a745);
             color: white;
             padding: 15px 25px;
             border-radius: 10px;
