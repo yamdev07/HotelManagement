@@ -692,10 +692,10 @@ textarea.form-control { resize: vertical; }
         </div>
         <div>
             <h6 class="fw-bold mb-1">
-                @if($isCashier) {{ __('cashier-dashboard.mode_cashier') }} @else {{ __('cashier-dashboard.mode_readonly') }} @endif
+                @if($canProcessPayments) {{ __('cashier-dashboard.mode_cashier') }} @else {{ __('cashier-dashboard.mode_readonly') }} @endif
             </h6>
             <p class="small mb-2">
-                @if($isCashier)
+                @if($canProcessPayments)
                 {{ __('cashier-dashboard.cashier_description') }}
                 @else
                 {{ __('cashier-dashboard.readonly_description') }}
@@ -703,7 +703,7 @@ textarea.form-control { resize: vertical; }
             </p>
             <div class="permission-badges">
                 <span class="permission-badge"><i class="fas fa-check" style="color:var(--green-600);"></i> {{ __('cashier-dashboard.viewing') }}</span>
-                @if($isCashier)
+                @if($canProcessPayments)
                 <span class="permission-badge"><i class="fas fa-check" style="color:var(--green-600);"></i> {{ __('cashier-dashboard.payments') }}</span>
                 <span class="permission-badge"><i class="fas fa-times" style="color:var(--red-500);"></i> {{ __('cashier-dashboard.administration') }}</span>
                 @else
@@ -755,12 +755,12 @@ textarea.form-control { resize: vertical; }
                 <div>
                     <h5 class="fw-bold mb-1">{{ __('cashier-dashboard.no_active_session') }}</h5>
                     <p class="mb-0 text-muted">
-                        @if($isAdmin || $isCashier) {{ __('cashier-dashboard.start_new_session_message') }}
+                        @if($canStartSession) {{ __('cashier-dashboard.start_new_session_message') }}
                         @else {{ __('cashier-dashboard.contact_admin_message') }} @endif
                     </p>
                 </div>
             </div>
-            @if(($isAdmin || $isCashier) && $canStartSession)
+            @if($canStartSession)
             <a href="{{ route('cashier.sessions.create') }}" class="btn btn-green"><i class="fas fa-play"></i> {{ __('cashier-dashboard.start') }}</a>
             @endif
         </div>
