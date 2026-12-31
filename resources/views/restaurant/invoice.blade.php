@@ -1,9 +1,16 @@
+@php
+    // Hôtel de la commande (white-label) : évite d'afficher la marque Cactus
+    // sur la facture restaurant d'un autre établissement.
+    $invHotel = $order->hotel;
+    $invPrimary = $invHotel?->primaryColor() ?: '#4f46e5';
+    $invName = $invHotel?->name ?? config('app.name');
+@endphp
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Facture #{{ str_pad($order->id, 6, '0', STR_PAD_LEFT) }} · Cactus</title>
+    <title>Facture #{{ str_pad($order->id, 6, '0', STR_PAD_LEFT) }} · {{ $invName }}</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -25,13 +32,13 @@
             justify-content: space-between;
             align-items: flex-start;
             padding-bottom: 18px;
-            border-bottom: 3px solid #1a472a;
+            border-bottom: 3px solid var(--inv-primary, #1a472a);
             margin-bottom: 22px;
         }
-        .hotel-name { font-size: 1.6rem; font-weight: 800; color: #1a472a; letter-spacing: 2px; }
+        .hotel-name { font-size: 1.6rem; font-weight: 800; color: var(--inv-primary, #1a472a); letter-spacing: 2px; }
         .hotel-sub  { font-size: 0.72rem; color: #777; margin-top: 3px; }
         .inv-ref    { text-align: right; }
-        .inv-ref h2 { font-size: 1.25rem; font-weight: 700; color: #1a472a; }
+        .inv-ref h2 { font-size: 1.25rem; font-weight: 700; color: var(--inv-primary, #1a472a); }
         .inv-ref p  { font-size: 0.77rem; color: #666; margin-top: 2px; }
 
         /* ── Meta Grid ── */
@@ -59,7 +66,7 @@
 
         /* ── Items Table ── */
         .items-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-bottom: 16px; }
-        .items-table thead tr { background: #1a472a; color: #fff; }
+        .items-table thead tr { background: var(--inv-primary, #1a472a); color: #fff; }
         .items-table th { padding: 9px 8px; text-align: left; font-weight: 600; }
         .items-table td { padding: 9px 8px; border-bottom: 1px solid #eee; vertical-align: middle; }
         .items-table tfoot tr { background: #f1f1f1; }
@@ -70,7 +77,7 @@
             margin-top: 14px;
             padding: 10px 13px;
             background: #f9f9f9;
-            border-left: 3px solid #1a472a;
+            border-left: 3px solid var(--inv-primary, #1a472a);
             font-size: 0.82rem;
             color: #444;
         }
@@ -95,8 +102,8 @@
         .btn-close {
             padding: 10px 36px;
             background: transparent;
-            color: #1a472a;
-            border: 2px solid #1a472a;
+            color: var(--inv-primary, #1a472a);
+            border: 2px solid var(--inv-primary, #1a472a);
             border-radius: 8px;
             font-size: 0.95rem;
             font-weight: 700;
@@ -119,6 +126,8 @@
             .actions { display: none !important; }
         }
     </style>
+    {{-- Couleur de marque de l'hôtel de la commande --}}
+    <style>:root { --inv-primary: {{ $invPrimary }}; }</style>
 </head>
 <body>
 <div class="page">
@@ -126,7 +135,10 @@
     {{-- En-tête --}}
     <div class="inv-header">
         <div>
-            <div class="hotel-name">CACTUS</div>
+            @if($invHotel?->logoUrl())
+                <img src="{{ $invHotel->logoUrl() }}" alt="" style="max-height:46px; margin-bottom:6px; object-fit:contain;">
+            @endif
+            <div class="hotel-name">{{ strtoupper($invName) }}</div>
             <div class="hotel-sub">Restaurant</div>
         </div>
         <div class="inv-ref">
@@ -208,7 +220,7 @@
         <tfoot>
             <tr>
                 <th colspan="3" style="text-align:right; padding:11px 8px;">{!! __('restaurant.invoice.total_due') !!}</th>
-                <th style="text-align:right; padding:11px 8px; font-size:1rem; color:#1a472a;">
+                <th style="text-align:right; padding:11px 8px; font-size:1rem; color:var(--inv-primary, #1a472a);">
                     {{ number_format($order->total, 0, ',', ' ') }} FCFA
                 </th>
             </tr>
@@ -224,7 +236,7 @@
 
     {{-- Pied de page --}}
     <div class="inv-footer">
-        <p>{!! __('restaurant.invoice.thank_you') !!} · Restaurant Cactus</p>
+        <p>{!! __('restaurant.invoice.thank_you') !!} · {{ $invName }}</p>
         <p style="margin-top:4px;">{!! __('restaurant.invoice.printed_on') !!} {{ now()->format('d/m/Y H:i') }}</p>
     </div>
 
