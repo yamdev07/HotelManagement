@@ -36,6 +36,12 @@ return [
     'transaction_edit_closed' => 'Impossible de modifier une réservation terminée ou annulée.',
     'transaction_updated' => 'Réservation #:id mise à jour avec succès.',
     'transaction_update_error' => 'Erreur interne lors de la modification.',
+
+    // Remise commerciale sur le séjour
+    'discount_applied' => 'Remise de :amount FCFA appliquée au séjour.',
+    'discount_removed' => 'Remise retirée du séjour.',
+    'discount_exceeds_total' => 'La remise ne peut pas dépasser le total du séjour (:total FCFA).',
+    'discount_error' => "Erreur lors de l'application de la remise.",
     'transaction_deleted' => 'Réservation #:id (:name) supprimée définitivement.',
     'transaction_delete_error' => 'Erreur lors de la suppression.',
     'transaction_status_updated' => 'Statut mis à jour : :status.',

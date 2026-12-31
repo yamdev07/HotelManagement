@@ -132,6 +132,7 @@ return [
     'invoice_summary_room' => '🛏 Room',
     'invoice_summary_restaurant' => '🍽 Restaurant',
     'invoice_summary_extras' => '🔔 Extras',
+    'invoice_summary_discount' => '🏷️ Discount',
     'invoice_summary_total' => '📋 Invoice Total',
     'invoice_summary_late_fees' => '(incl. :amount FCFA fees)',
     'invoice_final' => 'FINAL SUMMARY',

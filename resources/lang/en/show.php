@@ -111,6 +111,10 @@ return [
     'final_total' => 'Final total',
     'paid' => 'Paid',
     'remaining' => 'Remaining',
+    'discount' => 'Discount',
+    'discount_label' => 'Discount granted',
+    'apply_discount' => 'Apply discount',
+    'discount_hint' => 'Amount in FCFA removed from the stay total (negotiated price). Set 0 to cancel the discount.',
     'no_payment' => 'No payment',
     'no_payment_text' => 'No payment has been made for this booking.',
 
