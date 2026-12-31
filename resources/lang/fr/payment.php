@@ -132,6 +132,7 @@ return [
     'invoice_summary_room' => '🛏 Chambre',
     'invoice_summary_restaurant' => '🍽 Restaurant',
     'invoice_summary_extras' => '🔔 Extras',
+    'invoice_summary_discount' => '🏷️ Remise',
     'invoice_summary_total' => '📋 Total Facture',
     'invoice_summary_late_fees' => '(dont :amount FCFA de frais)',
     'invoice_final' => 'RÉCAPITULATIF FINAL',

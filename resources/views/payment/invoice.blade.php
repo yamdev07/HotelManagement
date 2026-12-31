@@ -827,6 +827,17 @@
                     </div>
                 </div>
                 @endif
+                @php $invDiscount = (float) ($transaction->discount_amount ?? 0); @endphp
+                @if($invDiscount > 0)
+                <div style="flex: 1; min-width: 140px; text-align: center;">
+                    <div class="info-box" style="border-left-color: #dc3545;">
+                        <p class="mb-1 text-muted">{{ __('payment.invoice_summary_discount') }}</p>
+                        <p class="mb-0 amount" style="color: #dc3545;">
+                            - {{ number_format($invDiscount, 0, ',', ' ') }} FCFA
+                        </p>
+                    </div>
+                </div>
+                @endif
                 <div style="flex: 1; min-width: 140px; text-align: center;">
                     <div class="info-box">
                         <p class="mb-1 text-muted">{{ __('payment.invoice_summary_total') }}</p>

@@ -111,6 +111,10 @@ return [
     'final_total' => 'Total final',
     'paid' => 'Payé',
     'remaining' => 'Reste',
+    'discount' => 'Remise',
+    'discount_label' => 'Remise accordée',
+    'apply_discount' => 'Appliquer la remise',
+    'discount_hint' => 'Montant en FCFA retiré du total du séjour (prix négocié). Mettez 0 pour annuler la remise.',
     'no_payment' => 'Aucun paiement',
     'no_payment_text' => 'Aucun paiement n\'a été effectué pour cette réservation.',
 

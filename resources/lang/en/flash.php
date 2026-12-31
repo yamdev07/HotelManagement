@@ -36,6 +36,12 @@ return [
     'transaction_edit_closed' => 'Cannot edit a completed or cancelled reservation.',
     'transaction_updated' => 'Reservation #:id updated successfully.',
     'transaction_update_error' => 'Internal error while updating.',
+
+    // Commercial discount on the stay
+    'discount_applied' => 'Discount of :amount FCFA applied to the stay.',
+    'discount_removed' => 'Discount removed from the stay.',
+    'discount_exceeds_total' => 'The discount cannot exceed the stay total (:total FCFA).',
+    'discount_error' => 'Error while applying the discount.',
     'transaction_deleted' => 'Reservation #:id (:name) permanently deleted.',
     'transaction_delete_error' => 'Error while deleting.',
     'transaction_status_updated' => 'Status updated: :status.',

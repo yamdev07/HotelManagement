@@ -106,6 +106,46 @@ class TransactionController extends Controller
         }
     }
 
+    /**
+     * Applique (ou met à jour / retire) une remise commerciale sur le séjour.
+     *
+     * La remise est un montant en FCFA soustrait du total via discount_amount
+     * (déjà pris en compte par getTotalPrice(), le solde et les paiements).
+     * Autorisée aux rôles qui gèrent les réservations (Super, Admin, Manager,
+     * Réceptionniste) via la Policy "update".
+     */
+    public function applyDiscount(Request $request, Transaction $transaction)
+    {
+        $this->authorize('update', $transaction);
+
+        // Total brut (avant remise) = total courant + remise déjà appliquée.
+        $gross = $transaction->getTotalPrice() + (float) ($transaction->discount_amount ?? 0);
+
+        $validated = $request->validate([
+            'discount_amount' => ['required', 'numeric', 'min:0', 'max:'.$gross],
+        ], [
+            'discount_amount.max' => __('flash.discount_exceeds_total', [
+                'total' => number_format($gross, 0, ',', ' '),
+            ]),
+        ]);
+
+        try {
+            $amount = round((float) $validated['discount_amount'], 2);
+            $transaction->discount_amount = $amount;
+            $transaction->save();
+
+            $message = $amount > 0
+                ? __('flash.discount_applied', ['amount' => number_format($amount, 0, ',', ' ')])
+                : __('flash.discount_removed');
+
+            return redirect()->route('transaction.show', $transaction)->with('success', $message);
+        } catch (\Throwable $e) {
+            Log::error('Erreur application remise', ['id' => $transaction->id, 'error' => $e->getMessage()]);
+
+            return redirect()->back()->with('error', __('flash.discount_error'))->withInput();
+        }
+    }
+
     public function destroy(Transaction $transaction)
     {
         $this->authorize('delete', $transaction);

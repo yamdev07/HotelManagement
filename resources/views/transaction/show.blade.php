@@ -1228,6 +1228,43 @@ html[data-theme="dark"] .detail-page .text-muted {
                         </div>
                     </div>
 
+                    {{-- Remise commerciale (prix négocié accordé au client) --}}
+                    @php $discount = (float) ($transaction->discount_amount ?? 0); @endphp
+                    @if($discount > 0)
+                    <div class="row mb-2">
+                        <div class="col-md-3">
+                            <div class="stat-box" style="background: var(--blue-50); border-color: var(--blue-200);">
+                                <p class="stat-label">{{ __('show.discount') }}</p>
+                                <p class="stat-value" style="color: var(--blue-600);">- {{ number_format($discount, 0, ',', ' ') }} CFA</p>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
+
+                    @can('update', $transaction)
+                    <div class="divider"></div>
+                    <form action="{{ route('transaction.discount', $transaction) }}" method="POST" class="row g-2 align-items-end mb-3">
+                        @csrf
+                        <div class="col-md-4">
+                            <label class="form-label small text-muted mb-1">
+                                <i class="fas fa-tag me-1 text-primary"></i>{{ __('show.discount_label') }}
+                            </label>
+                            <div class="input-group">
+                                <input type="number" name="discount_amount" class="form-control" min="0" step="100" value="{{ (int) $discount }}" placeholder="0">
+                                <span class="input-group-text">FCFA</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn-modern btn-primary-modern">
+                                <i class="fas fa-check me-1"></i>{{ __('show.apply_discount') }}
+                            </button>
+                        </div>
+                        <div class="col-12">
+                            <small class="text-muted">{{ __('show.discount_hint') }}</small>
+                        </div>
+                    </form>
+                    @endcan
+
                     <!-- Consommations Restaurant (Room Charge) -->
                     @php
                         $restOrders = $transaction->restaurantOrders()->where('payment_method', 'room_charge')->get();

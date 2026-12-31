@@ -485,6 +485,10 @@ Route::group(['middleware' => ['auth', 'checkrole:Super,Admin,Receptionist,Serva
             Route::put('/', [TransactionController::class, 'update'])->name('update')
                 ->middleware('checkrole:Super,Admin,Receptionist');
 
+            // Remise commerciale (prix négocié) : autorisée par la Policy update
+            Route::post('/discount', [TransactionController::class, 'applyDiscount'])->name('discount')
+                ->middleware('checkrole:Super,Admin,Receptionist');
+
             // Annulation : tout le personnel de l'hôtel
             Route::delete('/cancel', [TransactionController::class, 'cancel'])->name('cancel')
                 ->middleware('checkrole:Super,Admin,Receptionist,Cashier,Housekeeping,Servant,Cuisiner');
