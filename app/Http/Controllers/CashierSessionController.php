@@ -43,6 +43,7 @@ class CashierSessionController extends Controller
             'recentSessions' => $this->sessionService->getRecentSessions($user),
             'allActiveSessions' => $isAdmin ? $this->sessionService->getAllActiveSessions() : [],
             'canStartSession' => $this->sessionService->canUserStartSession($user, $activeSession),
+            'canProcessPayments' => $user->roleEnum?->canProcessPayments() ?? false,
             'currentTime' => now()->format('d/m/Y H:i:s'),
             'isReceptionist' => $user->isReceptionist(),
             'isAdmin' => $isAdmin,
